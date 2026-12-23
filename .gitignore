@@ -1,0 +1,7 @@
+node_modules
+dist
+.shots
+voice-src
+tools/voices.mjs
+tools/voices.sh
+tools/ref_idris.py

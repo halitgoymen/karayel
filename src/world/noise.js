@@ -1,0 +1,9 @@
+export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const P = new Uint8Array(512); { const r = rng(1961), p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = r() * (i + 1) | 0;[p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
+const f = t => t * t * t * (t * (t * 6 - 15) + 10), g = (h, x, y, z) => { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : h === 12 || h === 14 ? x : z; return (h & 1 ? -u : u) + (h & 2 ? -v : v); }, L = (a, b, t) => a + (b - a) * t;
+export function n3(x, y, z = 0) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); x -= X; y -= Y; z -= Z; const a = X & 255, b = Y & 255, c = Z & 255, u = f(x), v = f(y), w = f(z);
+  const A = P[a] + b, AA = P[A] + c, AB = P[A + 1] + c, B = P[a + 1] + b, BA = P[B] + c, BB = P[B + 1] + c;
+  return L(L(L(g(P[AA], x, y, z), g(P[BA], x - 1, y, z), u), L(g(P[AB], x, y - 1, z), g(P[BB], x - 1, y - 1, z), u), v), L(L(g(P[AA + 1], x, y, z - 1), g(P[BA + 1], x - 1, y, z - 1), u), L(g(P[AB + 1], x, y - 1, z - 1), g(P[BB + 1], x - 1, y - 1, z - 1), u), v), w); }
+export function fbm(x, y, z = 0, o = 5) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * n3(x, y, z); x = x * 2.03 + 11.7; y = y * 2.03 + 3.1; z = z * 2.03 + 7.7; a *= .5; } return s; }
+export function ridge(x, y, z = 0, o = 5) { let s = 0, a = .5, p = 1; for (let i = 0; i < o; i++) { let n = 1 - Math.abs(n3(x, y, z)) * 1.6; n *= n; s += a * n * p; p = n; x = x * 2.1 + 5.2; y = y * 2.1 + 1.3; z = z * 2.1 + 9.2; a *= .5; } return s; }
+export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sstep = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, lerp = L;
